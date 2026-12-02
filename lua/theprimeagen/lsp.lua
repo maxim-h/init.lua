@@ -10,23 +10,17 @@ local lsp = require("lsp-zero")
 
 lsp.preset("recommended")
 
+-- mason-lspconfig v2 ignores `handlers` and enables servers via vim.lsp.enable,
+-- so server settings go through vim.lsp.config instead
+vim.lsp.config('*', { capabilities = lsp.get_capabilities() })
+vim.lsp.config('lua_ls', lsp.nvim_lua_ls())  -- knows the `vim` global and nvim runtime
+
 require('mason-lspconfig').setup({
   ensure_installed = {
       'rust_analyzer',
       'lua_ls',
   },
-  handlers = {
-      lsp.default_setup,
-      lua_ls = function()
-          local lua_opts = lsp.nvim_lua_ls()
-          require('lspconfig').lua_ls.setup(lua_opts)
-      end,
-  }
 })
-
--- Fix Undefined global 'vim'
--- local lua_opts = lsp.nvim_lua_ls()
--- require('lspconfig').lua_ls.setup(lua_opts)
 
 
 local cmp = require('cmp')
