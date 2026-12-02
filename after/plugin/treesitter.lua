@@ -1,65 +1,33 @@
-require'nvim-treesitter.configs'.setup {
-  -- A list of parser names, or "all"
-  ensure_installed = { "vimdoc", "javascript", "typescript", "c", "lua", "r", "rust", "python", "bash", "ocaml", "markdown" },
+local langs = { "vimdoc", "javascript", "typescript", "c", "lua", "r", "rust",
+                "python", "bash", "ocaml", "markdown", "markdown_inline" }
+require('nvim-treesitter').install(langs)   -- async, no-op once installed
 
-  -- Install parsers synchronously (only applied to `ensure_installed`)
-  sync_install = false,
+vim.api.nvim_create_autocmd('FileType', {
+  callback = function(ev)
+    if pcall(vim.treesitter.start, ev.buf) then
+      vim.bo[ev.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+    end
+  end,
+})
 
-  -- Automatically install missing parsers when entering buffer
-  -- Recommendation: set to false if you don't have `tree-sitter` CLI installed locally
-  auto_install = false,
-
-  highlight = {
-    -- `false` will disable the whole extension
-    enable = true,
-
-    -- Setting this to true will run `:h syntax` and tree-sitter at the same time.
-    -- Set this to `true` if you depend on 'syntax' being enabled (like for indentation).
-    -- Using this option may slow down your editor, and you may see some duplicate highlights.
-    -- Instead of true it can also be a list of languages
-    additional_vim_regex_highlighting = false,
-  },
-  incremental_selection = {
-          enable = true,
-          keymaps = {
-            init_selection = 'gnn',
-            node_incremental = 'grn',
-            scope_incremental = 'grc',
-            node_decremental = 'grm',
-          },
-        },
-        textobjects = {
-          select = {
-            enable = true,
-            lookahead = true,
-            keymaps = {
-              -- You can use the capture groups defined in textobjects.scm
-              ['af'] = '@function.outer',
-              ['if'] = '@function.inner',
-              ['ac'] = '@class.outer',
-              ['ic'] = '@class.inner',
-            },
-          },
-          move = {
-            enable = true,
-            set_jumps = true, -- whether to set jumps in the jumplist
-            goto_next_start = {
-              [']m'] = '@function.outer',
-              [']]'] = '@class.inner',
-            },
-            goto_next_end = {
-              [']M'] = '@function.outer',
-              [']['] = '@class.outer',
-            },
-            goto_previous_start = {
-              ['[m'] = '@function.outer',
-              ['[['] = '@class.inner',
-            },
-            goto_previous_end = {
-              ['[M'] = '@function.outer',
-              ['[]'] = '@class.outer',
-            },
-          },
-        },
+require('nvim-treesitter-textobjects').setup {
+  select = { lookahead = true },
+  move = { set_jumps = true },
 }
-
+local sel = require('nvim-treesitter-textobjects.select')
+for k, q in pairs({ af = '@function.outer', ['if'] = '@function.inner',
+                    ac = '@class.outer', ic = '@class.inner' }) do
+  vim.keymap.set({ 'x', 'o' }, k, function() sel.select_textobject(q, 'textobjects') end)
+end
+local mv = require('nvim-treesitter-textobjects.move')
+local moves = {
+  goto_next_start     = { [']m'] = '@function.outer', [']]'] = '@class.inner' },
+  goto_next_end       = { [']M'] = '@function.outer', [']['] = '@class.outer' },
+  goto_previous_start = { ['[m'] = '@function.outer', ['[['] = '@class.inner' },
+  goto_previous_end   = { ['[M'] = '@function.outer', ['[]'] = '@class.outer' },
+}
+for fn, maps in pairs(moves) do
+  for k, q in pairs(maps) do
+    vim.keymap.set({ 'n', 'x', 'o' }, k, function() mv[fn](q, 'textobjects') end)
+  end
+end
