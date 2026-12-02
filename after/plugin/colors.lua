@@ -1,3 +1,5 @@
+vim.o.background = "dark"
+
 require('gruvbox').setup({
     contrast = "soft",
     italic = {
