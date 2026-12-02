@@ -47,9 +47,6 @@ return {
     --     },
     -- },
     {
-        "tpope/vim-commentary"
-    },
-    {
         "tpope/vim-surround"
     },
     {
@@ -102,16 +99,13 @@ return {
             {'hrsh7th/nvim-cmp'},
             {'hrsh7th/cmp-buffer'},
             {'hrsh7th/cmp-path'},
-            {'saadparwaiz1/cmp_luasnip'},
             {'hrsh7th/cmp-nvim-lsp'},
-            {'hrsh7th/cmp-nvim-lua'},
 
             -- Snippets
             {
                 'L3MON4D3/LuaSnip',
                 version = "v2.*",
             },
-            {'rafamadriz/friendly-snippets'},
         }
     },
 
@@ -132,8 +126,6 @@ return {
         --         debug = true, -- Enable debugging
         --     },
         -- },
-        {'rcarriga/nvim-notify'},
-        {"eandrju/cellular-automaton.nvim"},
         -- {"laytan/cloak.nvim"},
         -- {
         --     "norcalli/nvim-colorizer.lua"
