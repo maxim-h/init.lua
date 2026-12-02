@@ -1,8 +1,7 @@
 return {
     {
         'nvim-telescope/telescope.nvim',
-        --version = '0.1.*',
-        branch = '0.1.x',
+        version = '*',            -- latest release tag (v0.2.x); 0.1.x uses the old nvim-treesitter API
         dependencies = { 'nvim-lua/plenary.nvim' }
     },
 
